@@ -2,7 +2,7 @@
 # Builds on the server (no image registry). See docker-compose.yml / deploy.sh.
 
 # Base image pinned by digest in all three stages; Dependabot bumps them together.
-FROM node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS dependencies
+FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Retries help on flaky server→registry links (ETIMEDOUT during npm ci).
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.npm \
     --fetch-retry-mintimeout=20000 \
     --fetch-retry-maxtimeout=120000
 
-FROM node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS builder
+FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS builder
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
@@ -25,7 +25,7 @@ RUN BT="${BUILD_TIME}" \
   && echo "Build version: $BT" \
   && NEXT_PUBLIC_BUILD_TIME="$BT" npm run build
 
-FROM node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runner
+FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
